@@ -2,11 +2,12 @@ import { useState } from "react";
 import Header from "./components/Header";
 import Banner from "./components/Banner";
 import CategoryList from "./components/CategoryList";
+import SearchBar from "./components/SearchBar";
 import ProductList from "./components/ProductList";
 import CartDrawer from "./components/CartDrawer";
 import Footer from "./components/Footer";
 import { products, type Product } from "./data/products";
-import { filterProducts } from "./utils/product";
+import { filterProducts, getCategories, type SortOrder } from "./utils/product";
 import {
   addToCart,
   calcTotal,
@@ -21,8 +22,11 @@ import "./App.css";
 function App() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [keyword, setKeyword] = useState("");
+  const [category, setCategory] = useState("");
+  const [sort, setSort] = useState<SortOrder | "">("");
 
-  const handleAddToCart = (product: Product) => {
+  const handleAdd = (product: Product) => {
     if (product.stock === 0) return;
     setCart((prev) => addToCart(prev, product, 1));
   };
@@ -42,12 +46,18 @@ function App() {
     setIsCartOpen(false);
   };
 
-  const affordablePhones = filterProducts(products, {
+  const filteredProducts = filterProducts(products, {
+    keyword,
+    category: category || undefined,
+    sort: sort || undefined,
+  });
+
+  const affordablePhones = filterProducts(filteredProducts, {
     maxPrice: 24000000,
     sort: "asc",
   });
-  const iphoneList = filterProducts(products, { category: "iPhone" });
-  const lowStockProducts = products.filter(
+  const iphoneList = filterProducts(filteredProducts, { category: "iPhone" });
+  const lowStockProducts = filteredProducts.filter(
     (p) => p.stock >= 1 && p.stock <= 5
   );
 
@@ -56,31 +66,40 @@ function App() {
       <div id="top" />
       <Header
         cartCount={countItems(cart)}
-        onOpenCart={() => setIsCartOpen(true)}
+        onCartClick={() => setIsCartOpen(true)}
       />
       <main>
         <Banner />
         <CategoryList />
+        <SearchBar
+          keyword={keyword}
+          category={category}
+          sort={sort}
+          categories={getCategories(products)}
+          onKeywordChange={setKeyword}
+          onCategoryChange={setCategory}
+          onSortChange={setSort}
+        />
         <div id="products">
           <ProductList
             title="Sản phẩm nổi bật"
-            items={products}
-            onAddToCart={handleAddToCart}
+            items={filteredProducts}
+            onAdd={handleAdd}
           />
           <ProductList
             title="Giá từ 24 triệu trở xuống"
             items={affordablePhones}
-            onAddToCart={handleAddToCart}
+            onAdd={handleAdd}
           />
           <ProductList
             title="Dòng iPhone"
             items={iphoneList}
-            onAddToCart={handleAddToCart}
+            onAdd={handleAdd}
           />
           <ProductList
             title="Sản phẩm sắp hết hàng"
             items={lowStockProducts}
-            onAddToCart={handleAddToCart}
+            onAdd={handleAdd}
           />
         </div>
       </main>
