@@ -7,6 +7,7 @@ type Props = {
   onClose: () => void;
   onUpdateQuantity: (productId: number, quantity: number) => void;
   onRemoveItem: (productId: number) => void;
+  onClearCart?: () => void;
   onCheckout: () => void;
 };
 
@@ -16,6 +17,7 @@ export default function CartDrawer({
   onClose,
   onUpdateQuantity,
   onRemoveItem,
+  onClearCart,
   onCheckout,
 }: Props) {
   if (!isOpen) return null;
@@ -25,14 +27,24 @@ export default function CartDrawer({
       <aside className="cart-drawer" onClick={(e) => e.stopPropagation()}>
         <div className="cart-header">
           <h3>Giỏ hàng của bạn</h3>
-          <button type="button" className="cart-close" onClick={onClose}>
+          <button
+            type="button"
+            className="cart-close"
+            onClick={onClose}
+            aria-label="Đóng giỏ hàng"
+          >
             ✕
           </button>
         </div>
 
         <div className="cart-body">
           {items.length === 0 ? (
-            <p className="cart-empty">Chưa có sản phẩm nào trong giỏ hàng.</p>
+            <div className="cart-empty-box">
+              <p className="cart-empty">Chưa có sản phẩm nào trong giỏ hàng.</p>
+              <button type="button" className="btn" onClick={onClose}>
+                Tiếp tục mua sắm
+              </button>
+            </div>
           ) : (
             items.map(({ product, quantity }) => (
               <div key={product.id} className="cart-item">
@@ -74,6 +86,15 @@ export default function CartDrawer({
             <span>Tổng tiền:</span>
             <strong>{formatPrice(calcTotal(items))}</strong>
           </div>
+          {items.length > 0 && onClearCart && (
+            <button
+              type="button"
+              className="btn cart-clear-btn"
+              onClick={onClearCart}
+            >
+              Xóa hết
+            </button>
+          )}
           <button
             type="button"
             className="btn cart-checkout-btn"

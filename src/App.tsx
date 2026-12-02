@@ -25,6 +25,7 @@ function App() {
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<SortOrder | "">("");
+  const [inStockOnly, setInStockOnly] = useState(false);
 
   const handleAdd = (product: Product) => {
     if (product.stock === 0) return;
@@ -39,6 +40,10 @@ function App() {
     setCart((prev) => removeFromCart(prev, productId));
   };
 
+  const handleClearCart = () => {
+    setCart([]);
+  };
+
   const handleCheckout = () => {
     if (cart.length === 0) return;
     alert(`Đặt hàng thành công! Tổng thanh toán: ${formatPrice(calcTotal(cart))}`);
@@ -50,7 +55,7 @@ function App() {
     keyword,
     category: category || undefined,
     sort: sort || undefined,
-  });
+  }).filter((p) => (!inStockOnly ? true : p.stock > 0));
 
   const affordablePhones = filterProducts(filteredProducts, {
     maxPrice: 24000000,
@@ -76,9 +81,11 @@ function App() {
           category={category}
           sort={sort}
           categories={getCategories(products)}
+          inStockOnly={inStockOnly}
           onKeywordChange={setKeyword}
           onCategoryChange={setCategory}
           onSortChange={setSort}
+          onInStockOnlyChange={setInStockOnly}
         />
         <div id="products">
           <ProductList
@@ -112,6 +119,7 @@ function App() {
         onClose={() => setIsCartOpen(false)}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
+        onClearCart={handleClearCart}
         onCheckout={handleCheckout}
       />
     </>
